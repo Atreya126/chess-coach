@@ -1,319 +1,407 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-  <title>AI Chess Coach</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Welcome to AI Coach</title>
+    <style>
+        :root {
+            --bg1: #080b16;
+            --bg2: #111827;
+            --card: rgba(255, 255, 255, 0.08);
+            --card-border: rgba(255, 255, 255, 0.16);
+            --text: #f8fafc;
+            --muted: rgba(248, 250, 252, 0.72);
+            --accent: #7c3aed;
+            --accent2: #22c55e;
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+        }
 
-  <!-- Chessboard CSS -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css" />
-  <style>
-    body {
-      font-family: 'Poppins', sans-serif;
-      background: linear-gradient(135deg, #1f1c2c, #928dab);
-      text-align: center;
-      margin: 0;
-      padding: 0;
-      color: white;
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    h1 {
-      margin-top: 20px;
-      font-weight: 600;
-      letter-spacing: 2px;
-    }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at top, rgba(124, 58, 237, 0.22), transparent 34%),
+                radial-gradient(circle at 80% 20%, rgba(34, 197, 94, 0.14), transparent 28%),
+                linear-gradient(135deg, var(--bg1), var(--bg2));
+            color: var(--text);
+        }
 
-    h2 {
-      margin-top: 20px;
-      font-weight: 600;
-      letter-spacing: 2px;
-    }
+        canvas#particles {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+        }
 
-    /* Board container */
-    #board {
-      width: 420px;
-      margin: 0;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow:
-        0 10px 30px rgba(0, 0, 0, 0.6),
-        inset 0 0 10px rgba(255, 255, 255, 0.1);
-    }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.03), transparent 35%, rgba(0, 0, 0, 0.18));
+        }
 
-    /* 🔥 LAYOUT */
-    #game-container {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      gap: 30px;
-      margin-top: 20px;
-    }
+        .container {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
 
-    /* Board section */
-    #board-section {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
+        .hero {
+            width: min(920px, 100%);
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 24px;
+            align-items: center;
+        }
 
-    /* 🔥 GLASS COACH CARD */
-    #coach-box {
-      width: 260px;
-      padding: 20px;
-      border-radius: 16px;
+        .glass {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: var(--shadow);
+            border-radius: 28px;
+        }
 
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(10px);
+        .content {
+            padding: 36px;
+            position: relative;
+            overflow: hidden;
+        }
 
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: white;
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--muted);
+            font-size: 0.92rem;
+            margin-bottom: 18px;
+        }
 
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-    }
+        h1 {
+            margin: 0;
+            font-size: clamp(2.8rem, 6vw, 5.6rem);
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+            text-wrap: balance;
+        }
 
-    /* Text styling */
-    #coach-text {
-      font-size: 14px;
-      line-height: 1.5;
-    }
+        .accent {
+            display: block;
+            background: linear-gradient(90deg, #ffffff, #c4b5fd 40%, #86efac 85%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
 
+        .subtitle {
+            margin: 18px 0 0;
+            max-width: 56ch;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--muted);
+        }
 
-    /* LIGHT squares (modern cream) */
-    .white-1e1d7 {
-      background: #cfd8dc !important;
-    }
+        .actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
 
-    /* DARK squares (matte dark blue/grey) */
-    .black-3c85d {
-      background: #37474f !important;
-    }
+        .btn {
+            appearance: none;
+            border: 0;
+            outline: 0;
+            cursor: pointer;
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: white;
+            text-decoration: none;
+            transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+        }
 
-    /* DEFAULT THEME */
-    .theme-default .white-1e1d7 {
-      background: #eaeaea !important;
-    }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
 
-    .theme-default .black-3c85d {
-      background: #3a3f4b !important;
-    }
+        .btn.primary {
+            background: linear-gradient(135deg, var(--accent), #2563eb);
+            box-shadow: 0 12px 30px rgba(124, 58, 237, 0.35);
+        }
 
-    /* GREEN CLASSIC */
-    .theme-green .white-1e1d7 {
-      background: #f0d9b5 !important;
-    }
+        .btn.secondary {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text);
+        }
 
-    .theme-green .black-3c85d {
-      background: #769656 !important;
-    }
+        .panel {
+            padding: 24px;
+            min-height: 100%;
+            display: grid;
+            gap: 16px;
+            align-content: center;
+        }
 
-    /* DARK MODE */
-    .theme-dark .white-1e1d7 {
-      background: #999 !important;
-    }
+        .stat {
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+        }
 
-    .theme-dark .black-3c85d {
-      background: #222 !important;
-    }
+        .stat strong {
+            display: block;
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+        }
 
-    /* BLUE PREMIUM */
-    .theme-blue .white-1e1d7 {
-      background: #dee3e6 !important;
-    }
+        .stat span {
+            color: var(--muted);
+            line-height: 1.55;
+            font-size: 0.96rem;
+        }
 
-    .theme-blue .black-3c85d {
-      background: #4a6fa5 !important;
-    }
+        .spark {
+            position: absolute;
+            inset: auto -80px -80px auto;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.36), transparent 64%);
+            filter: blur(12px);
+            pointer-events: none;
+            animation: floaty 7s ease-in-out infinite;
+        }
 
-    /* 💎 GLASS THEME */
-    .theme-glass .white-1e1d7 {
-      background: rgba(255, 255, 255, 0.6) !important;
-      backdrop-filter: blur(5px);
-    }
+        @keyframes floaty {
 
-    .theme-glass .black-3c85d {
-      background: rgba(60, 60, 60, 0.6) !important;
-      backdrop-filter: blur(5px);
-    }
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
 
-    /* 🔥 SUNSET THEME */
-    .theme-sunset .white-1e1d7 {
-      background: #ffd6a5 !important;
-    }
+            50% {
+                transform: translate(-18px, -24px) scale(1.05);
+            }
+        }
 
-    .theme-sunset .black-3c85d {
-      background: #b56576 !important;
-    }
+        .cursor-ring {
+            position: fixed;
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 3;
+            mix-blend-mode: screen;
+            backdrop-filter: blur(2px);
+            opacity: 0;
+        }
 
-    /* 🌊 OCEAN THEME */
-    .theme-ocean .white-1e1d7 {
-      background: #dff6ff !important;
-    }
+        .hint {
+            margin-top: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.88rem;
+        }
 
-    .theme-ocean .black-3c85d {
-      background: #256d85 !important;
-    }
+        @media (max-width: 860px) {
+            body {
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
 
-    /* 👑 GOLD THEME */
-    .theme-gold .white-1e1d7 {
-      background: #f7e7ce !important;
-    }
+            .hero {
+                grid-template-columns: 1fr;
+            }
 
-    .theme-gold .black-3c85d {
-      background: #c9a227 !important;
-    }
+            .content {
+                padding: 28px;
+            }
 
-    /* Hover effect */
-    .square-55d63:hover {
-      box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.3);
-      cursor: pointer;
-    }
-
-    /* Selected square */
-    .highlight-selected {
-      box-shadow: inset 0 0 0 3px #00ff40;
-    }
-
-    /* Possible moves */
-    /* Move indicator (empty square → dot) */
-    .highlight-move {
-      position: relative;
-    }
-
-    .highlight-move::after {
-      content: "";
-      transition: transform 0.15s ease;
-      width: 15px;
-      height: 15px;
-      background: rgba(0, 255, 150, 0.8);
-      border-radius: 50%;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    /* Capture indicator (enemy piece → ring) */
-    .highlight-capture {
-      box-shadow: inset 0 0 0 4px rgba(255, 80, 80, 0.8);
-    }
-
-    /* Highlight when check */
-    .highlight-check {
-      background: red !important;
-      box-shadow: 0 0 20px red;
-    }
-
-    /* Last move highlight */
-    .highlight-last {
-      background-color: rgb(249, 209, 11) !important;
-    }
-
-    /* Smooth piece animation */
-    .piece-417db {
-      transition: transform 0.2s ease, filter 0.2s;
-    }
-
-    .piece-417db:hover {
-      transform: scale(1.08);
-      filter: brightness(1.2);
-    }
-
-    #status {
-      margin-top: 15px;
-      font-size: 18px;
-      font-weight: 500;
-    }
-
-    /* COACH BOX */
-    #coach-box {
-      margin-top: 15px;
-      padding: 15px;
-      border-radius: 12px;
-      background: #1e1e2f;
-      color: #fff;
-      box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
-    }
-
-    #coach-text {
-      font-size: 14px;
-      line-height: 1.5;
-    }
-    
-    /* Hover glow */
-    .square-55d63:hover {
-      box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.482);
-    }
-
-    /* Highlight moves */
-    .highlight-white {
-      background: radial-gradient(circle, rgba(255, 255, 0, 0.4) 20%, transparent 20%);
-    }
-
-    .highlight-black {
-      background: radial-gradient(circle, rgba(255, 255, 0, 0.4) 20%, transparent 20%);
-    }
-
-    /* Piece animation */
-    .piece-417db {
-      transition: transform 0.2s ease-in-out;
-    }
-
-    .piece-417db:hover {
-      transform: scale(1.1);
-    }
-
-    /* THEME BUTTON */
-    .theme-btn {
-      padding: 10px 10px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(180deg, #667eea, #764ba2);
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-      margin-bottom: 10px;
-      transition: all 0.3s ease;
-    }
-
-    .theme-btn:hover {
-      transform: scale(1.05);
-      box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
-    }
-  </style>
+            .panel {
+                min-height: unset;
+            }
+        }
+    </style>
 </head>
 
 <body>
+    <canvas id="particles"></canvas>
+    <div class="overlay"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
 
-  <h2>♟️ AI Chess Coach</h2>
+    <main class="container">
+        <section class="hero">
+            <div class="glass content">
+                <div class="spark"></div>
+                <div class="pill">✨ AI Coach • Interactive landing page</div>
+                <h1>
+                    Welcome to
+                    <span class="accent">AI Coach</span>
+                </h1>
+                <p class="subtitle">
+                    A modern chess learning experience with a responsive particle cursor, glass UI, and a premium first
+                    impression.
+                </p>
+                <div class="actions">
+                    <a class="btn primary" href="game.html">Start Coaching</a> 
+                </div>
+                <div class="hint">Move your cursor and watch the particle trail react.</div>
+            </div>
 
-  <button onclick="changeTheme()" class="theme-btn">
-    🎨 Change Theme
-  </button>
+            <aside class="glass panel">
+                <div class="stat">
+                    <strong>Smart guidance</strong>
+                    <span>Coach feedback can be added next, once the landing page is locked in.</span>
+                </div>
+                <div class="stat">
+                    <strong>Modern feel</strong>
+                    <span>Glassmorphism cards, soft shadows, animated gradients, and particle motion.</span>
+                </div>
+                <div class="stat">
+                    <strong>Responsive</strong>
+                    <span>The layout collapses cleanly on smaller screens.</span>
+                </div>
+            </aside>
+        </section>
+    </main>
 
-  <div id="theme-name">Theme: Default</div>
+    <script>
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        const cursorRing = document.getElementById('cursorRing');
 
-  <!-- 🔥 NEW CONTAINER -->
-  <div id="game-container">
+        let w = window.innerWidth;
+        let h = window.innerHeight;
+        const particles = [];
+        const mouse = { x: w / 2, y: h / 2, active: false };
 
-    <!-- LEFT: BOARD -->
-    <div id="board-section">
-      <div id="board" class="theme-default"></div>
-      <div id="status">Your move</div>
-    </div>
+        function resize() {
+            w = window.innerWidth;
+            h = window.innerHeight;
+            const dpr = Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
 
-    <!-- RIGHT: AI COACH -->
-    <div id="coach-box">
-      <h3>🧠 AI Coach</h3>
-      <p id="coach-text">Select a piece...</p>
-    </div>
+        class Particle {
+            constructor(x, y, vx, vy, life, size, hue) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.life = life;
+                this.maxLife = life;
+                this.size = size;
+                this.hue = hue;
+            }
 
-  </div>
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vx *= 0.985;
+                this.vy *= 0.985;
+                this.life -= 1;
+            }
 
-  <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"></script>
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
-  <script src="script.js"></script>
+            draw() {
+                const alpha = Math.max(this.life / this.maxLife, 0);
+                ctx.beginPath();
+                ctx.fillStyle = `hsla(${this.hue}, 100%, 70%, ${alpha})`;
+                ctx.shadowBlur = 14;
+                ctx.shadowColor = `hsla(${this.hue}, 100%, 70%, ${alpha})`;
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
 
+        function emitParticles(x, y, count = 4) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 0.6 + Math.random() * 2.2;
+                particles.push(new Particle(
+                    x,
+                    y,
+                    Math.cos(angle) * speed,
+                    Math.sin(angle) * speed,
+                    40 + Math.random() * 25,
+                    1 + Math.random() * 2.4,
+                    260 + Math.random() * 90
+                ));
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, w, h);
+
+            // faint background glow trails
+            const gradient = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 180);
+            gradient.addColorStop(0, 'rgba(124, 58, 237, 0.08)');
+            gradient.addColorStop(1, 'rgba(124, 58, 237, 0)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, w, h);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            if (mouse.active) {
+                emitParticles(mouse.x, mouse.y, 2);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            mouse.active = true;
+            cursorRing.style.opacity = '1';
+            cursorRing.style.left = mouse.x + 'px';
+            cursorRing.style.top = mouse.y + 'px';
+            emitParticles(mouse.x, mouse.y, 5);
+        });
+
+        window.addEventListener('mouseleave', () => {
+            mouse.active = false;
+            cursorRing.style.opacity = '0';
+        });
+
+        window.addEventListener('resize', resize);
+        resize();
+        animate();
+    </script>
 </body>
 
 </html>

@@ -134,6 +134,10 @@ $('#board').on('click', '.square-55d63', function () {
     removeHighlights();
     selectedSquare = null;
 
+    if (move.captured) {
+      addCapturedPiece(move.color + move.captured.toUpperCase());
+    }
+
     playSound(move);
     board.position(game.fen());
     highlightCheck();

@@ -514,6 +514,113 @@
             background: rgba(108, 99, 255, .45);
             border-radius: 2px;
         }
+
+        /* 🔥 AUTH SECTION */
+        .auth-section {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        /* CONTAINER */
+        .auth-container {
+            width: 900px;
+            height: 520px;
+            position: relative;
+
+            display: flex;
+            overflow: hidden;
+
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(25px);
+            border-radius: 20px;
+
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        }
+
+        /* FORMS */
+        .form {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            padding: 40px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+
+            transition: all 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+        }
+
+        /* LOGIN DEFAULT */
+        .login {
+            left: 0;
+            z-index: 2;
+        }
+
+        /* SIGNUP HIDDEN */
+        .signup {
+            left: 0;
+            opacity: 0;
+            transform: translateX(-50px) scale(0.95);
+        }
+
+        /* ACTIVE STATE */
+        .auth-container.active .login {
+            transform: translateX(100%) scale(0.9);
+            opacity: 0;
+        }
+
+        .auth-container.active .signup {
+            transform: translateX(100%) scale(1);
+            opacity: 1;
+        }
+
+        /* SWITCH PANEL */
+        .switch-panel {
+            position: absolute;
+            right: 0;
+            width: 50%;
+            height: 100%;
+
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            transition: transform 0.6s ease;
+        }
+
+        .auth-container.active .switch-panel {
+            transform: translateX(-100%);
+        }
+
+        /* INPUT */
+        .auth-section input {
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: none;
+        }
+
+        /* BUTTON */
+        .auth-section button {
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            color: white;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* 🔥 SMOOTH SCROLL EFFECT */
+        html {
+            scroll-behavior: smooth;
+        }
     </style>
 </head>
 
@@ -540,7 +647,7 @@
                 <p class="sub">Your AI-powered chess coach. Real-time move evaluation, personalized training paths, and
                     grandmaster-level insights — all in one place.</p>
                 <div class="btns">
-                    <a class="btn btn-p" href="game.html">Start Coaching</a>
+                    <a class="btn primary" onclick="goToAuth()">Start Coaching</a>
                 </div>
                 <div class="tags">
                     <span class="tag">♟ Opening Theory</span>
@@ -763,7 +870,7 @@
                 this.vx = (Math.random() - .5) * .16;
                 this.r = .6 + Math.random() * 1.4;
                 this.a = 0; this.ta = .06 + Math.random() * .14;
-                this.h = 172+Math.random()*18;
+                this.h = 172 + Math.random() * 18;
             }
             tick() {
                 this.x += this.vx; this.y += this.vy;
@@ -825,7 +932,15 @@
             requestAnimationFrame(loop);
         }
         loop();
+
+        function goToAuth() {
+            document.body.classList.add("fade-out");
+
+            setTimeout(() => {
+                window.location.href = "auth.html";
+            }, 350);
+        }
+
     </script>
 </body>
-
 </html>
